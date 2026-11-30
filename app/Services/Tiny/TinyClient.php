@@ -147,6 +147,18 @@ class TinyClient
     }
 
     /**
+     * GET autenticado genérico num path da API v3 (ex.: "/produtos?codigo=X").
+     * Resolve o access_token da empresa e usa o mesmo retry/backoff de rate-limit.
+     */
+    public function get(string $slug, string $pathWithQuery): array
+    {
+        $token = $this->accessTokenFor($slug);
+        $base = rtrim(config('tiny.api_base'), '/');
+
+        return $this->getJsonWithRetry($base.$pathWithQuery, $token);
+    }
+
+    /**
      * Busca todos os pedidos de um dia (dataInicial=dataFinal=dia), paginando.
      * Os dias são pequenos -> paginação rasa, resposta rápida. Mesmo desenho
      * do iter_pedidos do Python. Retorna array de pedidos brutos.
